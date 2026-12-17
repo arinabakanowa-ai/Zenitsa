@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Зеница — зарядка для глаз",
+  "version": "2.4.0",
+  "description": "Пастельный помощник: напоминает делать зарядку для глаз с котом-проводником. Очки, звания, коллекция котов и одно окно зарядки.",
+  "permissions": ["storage", "alarms", "tabs"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Зеница — настройки"
+  }
+}

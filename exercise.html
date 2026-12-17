@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover + safe-area — корректный полноэкранный вид
+       и на десктопе, и на мобильном Chrome -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Зеница — упражнения для глаз</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="screen">
+    <section class="card" id="exercise-card">
+
+      <!-- Шапка: подпись, название упражнения, инструкция -->
+      <header class="card__head">
+        <p class="card__step" id="exercise-step">Зарядка для глаз</p>
+        <h1 class="card__title" id="exercise-title">Слежка за котом</h1>
+        <p class="card__text" id="exercise-text"></p>
+      </header>
+
+      <!-- Бейдж режима: автонапоминание или ручной перерыв -->
+      <p class="auto-badge" id="auto-badge" hidden></p>
+
+      <!-- Прогресс последовательности: полоса + счётчик -->
+      <div class="seq" id="seq-progress">
+        <div class="seq__bar" role="progressbar" aria-label="Прогресс гимнастики">
+          <div class="seq__fill" id="seq-fill"></div>
+        </div>
+        <p class="seq__label" id="seq-label">Упражнение 1 из 5</p>
+      </div>
+
+      <!-- Сцена на весь экран: здесь живёт кот.
+           Внутри всегда два элемента: <img> и запасной блок с эмодзи,
+           который показывается, если картинка не загрузилась (404). -->
+      <div class="stage" id="stage">
+        <img
+          id="cat-img"
+          class="cat"
+          src="cat_blue_sit.png"
+          alt="Кот-помощник Зеницы"
+        >
+        <div id="cat-fallback" class="cat-fallback" hidden>🐈</div>
+        <!-- Таймер для пальминга (показывается только в этом режиме) -->
+        <p class="palming-timer" id="palming-timer" hidden></p>
+
+        <!-- Стартовый экран: зарядка не начинается сама —
+             только после нажатия кнопки -->
+        <div class="start" id="start-screen">
+          <button class="btn btn--primary start__btn" id="start-btn" type="button">
+            Начать зарядку
+          </button>
+          <p class="start__note">Серия запустится по кнопке, без спешки</p>
+        </div>
+      </div>
+
+      <!-- Кнопки: переход к следующему упражнению и завершение -->
+      <div class="actions" id="actions-row" hidden>
+        <button class="btn btn--ghost" id="next-btn" type="button">Далее →</button>
+        <button class="btn btn--primary btn--done" id="done-btn" type="button" disabled>
+          Я выполнил(а)
+        </button>
+      </div>
+
+      <!-- Подсказка, почему кнопка заблокирована + сообщение после нажатия -->
+      <p class="card__hint" id="done-hint">Пройдите все упражнения, чтобы получить очки</p>
+      <p class="card__hint" id="done-msg" hidden></p>
+
+    </section>
+  </main>
+
+  <!-- В Manifest V3 inline-скрипты запрещены CSP — поэтому только внешний файл -->
+  <script src="exercise.js"></script>
+</body>
+</html>

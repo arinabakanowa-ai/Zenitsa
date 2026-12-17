@@ -1,0 +1,259 @@
+/* ============================================
+   Зеница — стили всплывающего окна (popup)
+   Пастельный градиент + glassmorphism
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 340px;                            /* стандартная ширина popup */
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #2b3a4a;
+  line-height: 1.5;
+  background: linear-gradient(160deg, #d8ecf7 0%, #dcf3ea 55%, #e8f4fb 100%);
+}
+
+.popup {
+  padding: 16px;
+}
+
+.popup__title {
+  font-size: 22px;
+  text-align: center;
+  color: #22374a;
+}
+
+.popup__subtitle {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5b8aa8;
+  margin-bottom: 12px;
+}
+
+/* --- Glassmorphism-карточки --- */
+.card {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 20px rgba(70, 110, 140, 0.12);
+}
+
+.card__heading {
+  font-size: 14px;
+  color: #3d6a86;
+  margin-bottom: 8px;
+}
+
+/* --- Звание --- */
+.level {
+  font-size: 15px;
+  font-weight: 700;
+  color: #24455c;
+  margin-bottom: 8px;
+}
+
+/* --- Прогресс-бар до следующего звания --- */
+.energy__bar {
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(122, 165, 190, 0.25);
+}
+
+.energy__fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #7fb8d9, #8fd0bb);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.energy__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a7a63;
+  margin-top: 6px;
+}
+
+.card__note {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* --- Поля настроек --- */
+.field {
+  display: block;
+  border: none;
+  margin-top: 10px;
+}
+
+.field__label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3d6a86;
+  margin-bottom: 6px;
+}
+
+.field__input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(122, 165, 190, 0.4);
+  background: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  color: inherit;
+}
+
+/* --- Переключатель автонапоминаний --- */
+.check--switch {
+  font-size: 14px;
+  font-weight: 600;
+  color: #33566e;
+  padding: 6px 0 2px;
+}
+
+.check--switch input {
+  width: 18px;
+  height: 18px;
+}
+
+/* --- Цвета кота --- */
+.radios {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  min-height: 26px;
+  cursor: pointer;
+}
+
+/* Цветной кружок-образец */
+.swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(43, 58, 74, 0.25);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.12);
+}
+
+.swatch--blue   { background: linear-gradient(135deg, #8fc4e8, #5b9ec4); }
+.swatch--ginger { background: linear-gradient(135deg, #f0b46e, #d98a3d); }
+.swatch--green  { background: linear-gradient(135deg, #93d6a0, #5cae6e); }
+.swatch--pink   { background: linear-gradient(135deg, #f6b8d0, #e58bb1); }
+.swatch--golden { background: linear-gradient(135deg, #f6d365, #e3a93e); }
+
+/* Заблокированный цвет: серый, с замком и подсказкой */
+.radio--locked {
+  cursor: not-allowed;
+  color: #93a8b8;
+}
+
+.radio--locked .swatch {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.radio__lock {
+  font-size: 12px;
+}
+
+.radio__hint {
+  flex-basis: 100%;
+  margin-left: 22px;
+  font-size: 11px;
+  color: #8aa5b8;
+}
+
+.radio input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #5b9ec4;
+}
+
+/* --- Чекбоксы упражнений --- */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  min-height: 26px;
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #5b9ec4;   /* цветной акцент вместо серого */
+}
+
+/* --- Кнопка «Сделать перерыв сейчас» --- */
+.break {
+  margin-top: 12px;
+}
+
+.break__btn {
+  width: 100%;
+  min-height: 46px;                /* удобная мишень и для тач-экранов */
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #5b9ec4, #5cae8a);
+  box-shadow: 0 6px 16px rgba(70, 110, 140, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.break__btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(70, 110, 140, 0.3);
+}
+
+.break__btn:active {
+  transform: translateY(0);
+}
+
+.break__note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  text-align: center;
+  color: #6d8ba0;
+}
+
+/* --- Совет дня --- */
+.card--tip {
+  margin-bottom: 0;
+}
+
+.tip {
+  font-size: 12.5px;
+  display: flex;
+  gap: 6px;
+}
+
+.tip__icon {
+  flex-shrink: 0;
+}

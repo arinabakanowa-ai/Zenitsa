@@ -1,0 +1,439 @@
+/* ============================================
+   Зеница — страница упражнений
+   Пастельный градиент + glassmorphism
+   ============================================ */
+
+/* --- Сброс и база --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #2b3a4a;           /* приглушённый тёмно-синий вместо чистого чёрного */
+  line-height: 1.6;
+  /* Мягкий светло-голубой/мятный градиент на весь экран */
+  background: linear-gradient(160deg, #d8ecf7 0%, #dcf3ea 55%, #e8f4fb 100%);
+  background-attachment: fixed;
+}
+
+/* --- Общая сцена страницы: упражнение занимает ВЕСЬ экран --- */
+.screen {
+  min-height: 100dvh;                       /* 100dvh — корректно на мобильных */
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0;
+}
+
+/* --- Glassmorphism-карточка на весь экран --- */
+.card {
+  width: 100%;                              /* во всю ширину окна */
+  min-height: 100dvh;
+  display: flex;                            /* колонка: шапка — сцена — кнопки */
+  flex-direction: column;
+  padding: 16px 20px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.55);    /* полупрозрачный белый */
+  backdrop-filter: blur(14px);              /* размытие под карточкой */
+  -webkit-backdrop-filter: blur(14px);      /* Safari/WebView */
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+.card__step {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b8aa8;
+}
+
+.card__title {
+  margin-top: 4px;
+  font-size: clamp(24px, 5vw, 32px);        /* плавный размер заголовка */
+  color: #22374a;
+}
+
+.card__text {
+  margin: 12px auto 0;
+  max-width: 46ch;
+  font-size: 16px;
+}
+
+/* --- Бейдж автонапоминания --- */
+.auto-badge {
+  margin: 12px auto 0;
+  max-width: 46ch;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7a5b1e;
+  background: rgba(246, 211, 101, 0.28);
+  border: 1px solid rgba(227, 169, 62, 0.4);
+}
+
+/* --- Сцена для кота: растягивается на всё свободное место экрана --- */
+.stage {
+  position: relative;                       /* контекст позиционирования для анимаций */
+  flex: 1;                                  /* занимает всё место между шапкой и кнопками */
+  min-height: 320px;
+  margin: 12px 0;
+  overflow: hidden;                         /* кот «выходит» за край сцены аккуратно */
+  border-radius: 16px;
+  /* чуть более светлый «подиум» внутри карточки — белый фон кота
+     при multiply растворится и на нём тоже */
+  background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0.15));
+}
+
+/* --- Прогресс последовательности упражнений --- */
+.seq {
+  margin-top: 10px;
+}
+
+.seq__bar {
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(122, 165, 190, 0.25);
+}
+
+.seq__fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #7fb8d9, #8fd0bb);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.seq__label {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4a7a63;
+}
+
+/* Все картинки кота: фон у PNG настоящий прозрачный (альфа-канал),
+   поэтому blend-mode не нужен — кот виден на любом фоне сцены,
+   включая полноэкранную восьмёрку за пределами карточки */
+.cat {
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 0.25s ease;
+}
+
+.cat--hidden {
+  opacity: 0;                               /* прячем сломанную картинку, не удаляя из DOM */
+  pointer-events: none;
+}
+
+/* --- Подкраска запасного эмодзи (картинки кота теперь цветные,
+   фильтры на <img> не нужны — остались только для эмодзи-заглушки) --- */
+.tint-ginger {
+  filter: hue-rotate(185deg) saturate(1.25);
+}
+
+.tint-green {
+  filter: hue-rotate(285deg) saturate(1.15);
+}
+
+.tint-pink {
+  filter: hue-rotate(110deg) saturate(1.3);
+}
+
+.tint-golden {
+  filter: hue-rotate(205deg) saturate(1.5) brightness(1.08);
+}
+
+/* --- Запасной блок, если картинка не найдена (404) ---
+   ВАЖНО: display:flex ниже перебивает атрибут hidden, поэтому
+   для скрытого состояния нужен отдельный селектор [hidden] */
+.cat-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(96px, 20vw, 160px);      /* большой эмодзи-кот */
+  /* красивый цветной блок вместо «дырки» в вёрстке */
+  background: linear-gradient(135deg, #cfe7f5, #d5f0e4);
+  border-radius: 16px;
+}
+
+.cat-fallback[hidden] {
+  display: none;                            /* без этого эмодзи виден ВСЕГДА */
+}
+
+/* --- Таймер пальминга --- */
+.palming-timer {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #33566e;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(122, 165, 190, 0.4);
+  white-space: nowrap;
+}
+
+/* ============================================
+   Режим 1: Слежка за котом (cat_blue_walk1/2.png)
+   Позицию кота каждый кадр считает JS (см. startWalking):
+   кот идёт слева направо, до края РАЗВОРАЧИВАЕТСЯ
+   (зеркалится scaleX) и идёт обратно. Кадры шага
+   (walk1/walk2) JS переключает каждые ~280 мс
+   ============================================ */
+.cat--walking {
+  position: absolute;
+  bottom: 8px;
+  left: 0;                                  /* x задаёт inline-transform из JS */
+  /* кот крупный, но никогда не вылезает по высоте */
+  max-width: clamp(160px, 38vmin, 400px);
+  max-height: 80%;
+  width: auto;
+  height: auto;
+  will-change: transform;                   /* плавность на слабых устройствах */
+}
+
+/* ============================================
+   Режим 2: Синхронное моргание (cat_{color}_open/closed.png)
+   ============================================ */
+.cat--face {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  max-width: 100%;                          /* морда крупно, но не обрезается */
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+/* ============================================
+   Режим 3: Восьмёрка (cat_{color}_sit.png)
+   Кот «летает» по восьмёрке — его позицию каждый кадр
+   считает JS (см. startEight в exercise.js), поэтому
+   здесь только базовое позиционирование
+   ============================================ */
+.cat--free {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* летящий кот шире, чем сидячий — ограничиваем по обеим сторонам,
+     чтобы восьмёрка рисовалась крупно, а кот не «съедался» рамками */
+  max-width: min(48vmin, 62%);
+  max-height: 46%;
+  width: auto;
+  height: auto;
+  will-change: transform;                   /* плавность на слабых устройствах */
+}
+
+/* ============================================
+   Восьмёрка на ВЕСЬ экран: сцена вырывается
+   из карточки и занимает всё окно поверх неё.
+   Фон прозрачный — текст упражнения видно сквозь неё
+   ============================================ */
+.stage--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;                     /* кнопки страницы остаются доступны */
+}
+
+/* ============================================
+   Стартовый экран: кот уже на сцене,
+   кнопка запуска — поверх неё
+   ============================================ */
+.start {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: clamp(24px, 8vmin, 64px);
+  /* Всё, что за оверлеем (сцена, кот), мылится. Кнопка и подпись —
+     дети оверлея, поэтому остаются резкими и читаемыми */
+  backdrop-filter: blur(10px) saturate(1.05);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  background: linear-gradient(180deg,
+              rgba(255, 255, 255, 0) 30%,
+              rgba(255, 255, 255, 0.5) 100%);
+}
+
+.start[hidden] {
+  display: none;
+}
+
+/* Специфичность выше, чем у .btn--primary (иначе его flex:1
+   растянет кнопку на всю сцену) */
+.start .start__btn {
+  flex: 0 0 auto;
+  min-width: min(320px, 80%);
+  font-size: 18px;
+  animation: startPulse 2.4s ease-in-out infinite;
+}
+
+.start__note {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a7a63;
+}
+
+/* Мягкое «дыхание» кнопки — приглашает нажать */
+@keyframes startPulse {
+  0%, 100% { transform: scale(1);    box-shadow: 0 6px 18px rgba(90, 140, 170, 0.35); }
+  50%      { transform: scale(1.04); box-shadow: 0 10px 28px rgba(90, 140, 170, 0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start__btn {
+    animation: none;
+  }
+}
+
+/* ============================================
+   Режим 4: Пальминг (cat_{color}_sit.png)
+   Кот сидит спокойно и слегка покачивается
+   ============================================ */
+.cat--calm {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 90%;
+  max-height: 88%;
+  width: auto;
+  height: auto;
+  animation: calm 6s ease-in-out infinite;
+}
+
+@keyframes calm {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* --- Кнопки --- */
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Без этого правила display:flex выше перебивает атрибут hidden,
+   и кнопки видны до старта зарядки */
+.actions[hidden] {
+  display: none;
+}
+
+.btn {
+  min-height: 44px;                         /* тап-таргет >= 44px */
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 3px solid #6fb1d6;               /* видимый фокус для клавиатуры */
+  outline-offset: 2px;
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.65);
+  color: #3d6a86;
+  border: 1px solid rgba(122, 165, 190, 0.35);
+}
+
+.btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.btn--ghost.is-active {
+  background: #bfe0f0;
+  color: #24455c;
+}
+
+.btn--primary {
+  flex: 1;                                  /* главная кнопка — во всю оставшуюся ширину */
+  background: linear-gradient(135deg, #7fb8d9, #8fd0bb);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(90, 140, 170, 0.35);
+  font-size: 17px;
+}
+
+.btn--primary:hover {
+  box-shadow: 0 8px 24px rgba(90, 140, 170, 0.45);
+}
+
+.btn--primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.card__hint {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #4a7a63;
+  font-weight: 600;
+}
+
+/* --- Доступность: отключаем анимации по системной настройке --- */
+@media (prefers-reduced-motion: reduce) {
+  .cat--calm {
+    animation: none;
+  }
+  .cat--walking {
+    /* ходьбу теперь ведёт JS: если он отключён (см. startWalking),
+       кот просто стоит по центру сцены */
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .btn {
+    transition: none;
+  }
+}
+
+/* --- Мобильная адаптация --- */
+@media (max-width: 430px) {
+  .card {
+    padding: 12px 14px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .card__text {
+    font-size: 14px;
+  }
+  .actions {
+    flex-direction: column-reverse;         /* кнопки друг под другом */
+  }
+  .actions .btn {
+    width: 100%;
+  }
+}
